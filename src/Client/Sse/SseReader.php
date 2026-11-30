@@ -10,9 +10,6 @@ use RuntimeException;
 use Swis\Agents\Client\Exceptions\StreamStalledException;
 
 /**
- * Server-Sent Events reader that surfaces comments and idle gaps instead of
- * silently skipping them, so callers can keep downstream connections alive.
- *
  * @implements IteratorAggregate<int, SseMessage|SseComment|SseIdle>
  */
 final class SseReader implements IteratorAggregate
@@ -35,10 +32,8 @@ final class SseReader implements IteratorAggregate
     private ?string $lastId = null;
 
     /**
-     * @param float|null $idleAfterSeconds Minimum silence between two SseIdle ticks; null disables them.
-     * @param float|null $stallTimeoutSeconds Throw StreamStalledException after this much silence; null never gives up.
      * @param (Closure(): float)|null $clock
-     * @param (Closure(): void)|null $pause Called after an empty read that did not time out, to avoid spinning on non-blocking streams.
+     * @param (Closure(): void)|null $pause
      */
     public function __construct(
         private readonly StreamInterface $stream,
@@ -55,7 +50,6 @@ final class SseReader implements IteratorAggregate
 
     /**
      * @return Generator<int, SseMessage|SseComment|SseIdle>
-     *
      * @throws StreamStalledException
      */
     public function getIterator(): Generator
@@ -111,10 +105,6 @@ final class SseReader implements IteratorAggregate
         }
     }
 
-    /**
-     * Returns null when the read hit the HTTP client's read_timeout. Guzzle throws in that case and
-     * leaves the stream usable, so it is an idle gap, not a failure.
-     */
     private function readChunk(): ?string
     {
         try {

@@ -15,12 +15,6 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Swis\Agents\Client\Exceptions\ApiException;
 use Swis\Agents\Client\Responses\ResponsesResource;
 
-/**
- * Thin client for OpenAI-compatible APIs (OpenAI, Azure OpenAI, LiteLLM, vLLM).
- *
- * Timeouts belong to the HTTP client you pass in: set Guzzle's read_timeout to the
- * interval at which you want idle heartbeats while a stream is quiet.
- */
 final class Client
 {
     private readonly string $baseUri;
@@ -35,11 +29,9 @@ final class Client
     private readonly Closure $streamHandler;
 
     /**
-     * @param array<string, string> $headers Extra headers sent with every request.
-     * @param array<string, string> $query Extra query parameters, e.g. Azure's api-version.
-     * @param (Closure(RequestInterface): ResponseInterface)|null $streamHandler Sends a request without buffering the body.
-     * @param float|null $idleHeartbeatSeconds Minimum silence between two idle Heartbeat events; null disables them.
-     * @param float|null $stallTimeoutSeconds Throw StreamStalledException after this much silence; null never gives up.
+     * @param array<string, string> $headers
+     * @param array<string, string> $query
+     * @param (Closure(RequestInterface): ResponseInterface)|null $streamHandler
      */
     public function __construct(
         string $baseUri = 'https://api.openai.com/v1',
@@ -61,8 +53,6 @@ final class Client
     }
 
     /**
-     * A copy that adds these headers to every request, sharing the HTTP client.
-     *
      * @param array<string, string> $headers
      */
     public function withHeaders(array $headers): self
@@ -81,7 +71,6 @@ final class Client
     /**
      * @param array<string, mixed> $payload
      * @param array<string, string> $headers
-     *
      * @throws JsonException
      */
     public function jsonRequest(string $method, string $path, array $payload, array $headers = []): RequestInterface

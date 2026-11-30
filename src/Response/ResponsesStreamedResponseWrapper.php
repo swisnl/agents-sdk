@@ -140,7 +140,7 @@ class ResponsesStreamedResponseWrapper implements IteratorAggregate
                 match (true) {
                     $event->item instanceof OutputMessage => $context->addMessage($this->messageFromOutputMessage($event->item), $this->agent),
                     $event->item instanceof OutputReasoning => $context->addMessage($this->messageFromOutputReasoning($event->item), $this->agent),
-                    $event->item instanceof OutputFunctionCall => null, // ToolCall messages are added to the context by the ToolExecutor.
+                    $event->item instanceof OutputFunctionCall => null,
                     default => null,
                 };
             }

@@ -22,10 +22,6 @@ use Swis\Agents\Orchestrator;
 use Swis\Agents\Orchestrator\RunContext;
 use Swis\Agents\Tests\Concerns\RequiresOpenAIPhp;
 
-/**
- * An observer written against today's onStreamEvent(CreateStreamedResponse), the way
- * web-converse's OutputObserver uses it, must keep working on the native client.
- */
 class StreamEventObserverCompatTest extends TestCase
 {
     use RequiresOpenAIPhp;

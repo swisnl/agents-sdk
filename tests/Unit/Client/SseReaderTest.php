@@ -78,7 +78,6 @@ class SseReaderTest extends TestCase
             $now += 4.0;
         };
 
-        // 1 data read, then 7 empty reads of 4s each (28s quiet), then data again.
         $items = $this->read(["data: a\n\n", '', '', '', '', '', '', '', "data: b\n\n"], 10.0, $clock, $onRead);
 
         $this->assertEquals(new SseMessage('a'), $items[0]);

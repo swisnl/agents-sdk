@@ -32,10 +32,6 @@ class RunContext
      * The OpenAI client instance
      */
     protected ClientContract $client;
-
-    /**
-     * The client for the Responses API; derived from $client when not set explicitly
-     */
     protected ?ResponsesClient $responsesClient = null;
 
     /**
@@ -110,11 +106,7 @@ class RunContext
     }
 
     /**
-     * Set the client to use.
-     *
-     * An openai-php client is used for both Chat Completions and (through an adapter) the
-     * Responses API. The native client or another ResponsesClient only replaces the
-     * Responses API client; Chat Completions keep using the openai-php client.
+     * Set the client to use
      *
      * @param ClientContract|NativeClient|ResponsesClient $client
      * @return self
@@ -334,9 +326,6 @@ class RunContext
         return $this->client;
     }
 
-    /**
-     * Get the client for the Responses API
-     */
     public function responsesClient(): ResponsesClient
     {
         if ($this->responsesClient === null || ($this->responsesClient instanceof OpenAIPhpAdapter && $this->responsesClient->client() !== $this->client)) {

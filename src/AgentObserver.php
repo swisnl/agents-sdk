@@ -68,15 +68,6 @@ abstract class AgentObserver
     {
     }
 
-    /**
-     * Called during streaming for every Responses API event, including heartbeats
-     * while the stream is quiet.
-     *
-     * @param AgentInterface $agent The agent that is streaming
-     * @param Event $event The event
-     * @param RunContext $context The run context
-     * @return void
-     */
     public function onResponseEvent(AgentInterface $agent, Event $event, RunContext $context): void
     {
     }
@@ -84,8 +75,7 @@ abstract class AgentObserver
     /**
      * Called during streaming when an SSE event is received
      *
-     * @deprecated Use onResponseEvent(). With a client other than openai-php, events are
-     *             rebuilt as openai-php DTOs; events openai-php cannot parse are skipped.
+     * @deprecated Use onResponseEvent()
      *
      * @param RunContext $context The run context
      * @param AgentInterface $agent The agent that generated the reasoning token

@@ -2,9 +2,6 @@
 
 namespace Swis\Agents\Client\Support;
 
-/**
- * Typed, never-throwing accessors for decoded JSON arrays.
- */
 final class Data
 {
     /**
@@ -86,8 +83,6 @@ final class Data
     }
 
     /**
-     * The array elements of a list field; scalars and nulls are dropped.
-     *
      * @param array<array-key, mixed> $data
      * @return list<array<array-key, mixed>>
      */

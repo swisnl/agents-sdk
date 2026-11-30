@@ -82,9 +82,6 @@ class ObserverInvoker
         }
     }
 
-    /**
-     * Notify all agent observers about a Responses API event
-     */
     public function agentOnResponseEvent(RunContext $context, AgentInterface $agent, Event $event): void
     {
         foreach ($context->agentObservers() as $observer) {
@@ -92,9 +89,6 @@ class ObserverInvoker
         }
     }
 
-    /**
-     * Whether any agent observer still implements the openai-php based onStreamEvent()
-     */
     public function hasStreamEventObservers(RunContext $context): bool
     {
         foreach ($context->agentObservers() as $observer) {

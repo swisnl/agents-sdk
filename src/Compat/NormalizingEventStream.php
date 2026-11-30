@@ -5,10 +5,6 @@ namespace Swis\Agents\Compat;
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
 
-/**
- * Read-only stream decorator that rewrites Server-Sent Events line by line,
- * passing every `data:` payload through the ResponsesPayloadNormalizer.
- */
 final class NormalizingEventStream implements StreamInterface
 {
     private const CHUNK_SIZE = 8192;

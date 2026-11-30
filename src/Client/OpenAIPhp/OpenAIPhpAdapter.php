@@ -11,10 +11,6 @@ use Swis\Agents\Client\Responses\Response;
 use Swis\Agents\Interfaces\ResponsesClient;
 use WeakMap;
 
-/**
- * Runs Responses requests through openai-php/client and converts its DTOs into
- * the SDK's value objects, keeping the original DTO for onStreamEvent observers.
- */
 final class OpenAIPhpAdapter implements ResponsesClient
 {
     /** @var WeakMap<Event, CreateStreamedResponse> */

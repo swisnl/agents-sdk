@@ -12,10 +12,6 @@ use Swis\Agents\Compat\ResponsesPayloadNormalizer;
 use Swis\Agents\Interfaces\ResponsesClient;
 use Throwable;
 
-/**
- * Turns SDK events back into openai-php DTOs for observers that still implement
- * onStreamEvent. Fails soft: anything openai-php cannot parse is skipped.
- */
 final class StreamEventBridge
 {
     public static function toOpenAIPhp(Event $event, ?ResponsesClient $client = null): ?CreateStreamedResponse

@@ -90,7 +90,7 @@ class Orchestrator
     /**
      * Set the OpenAI client to use for this orchestration
      *
-     * @param ClientContract|NativeClient|ResponsesClient $client The client, see RunContext::withClient()
+     * @param ClientContract|NativeClient|ResponsesClient $client The client
      * @return self
      */
     public function withClient(ClientContract|NativeClient|ResponsesClient $client): self

@@ -16,8 +16,7 @@ final class ResponsesResource implements ResponsesClient
 
     /**
      * @param array<string, mixed> $payload
-     * @param array<string, string> $headers Extra headers for this request only.
-     *
+     * @param array<string, string> $headers
      * @throws ApiException
      * @throws JsonException
      */
@@ -39,8 +38,7 @@ final class ResponsesResource implements ResponsesClient
 
     /**
      * @param array<string, mixed> $payload
-     * @param array<string, string> $headers Extra headers for this request only.
-     *
+     * @param array<string, string> $headers
      * @throws ApiException
      * @throws JsonException
      */

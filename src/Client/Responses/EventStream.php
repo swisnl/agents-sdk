@@ -41,7 +41,6 @@ final class EventStream implements IteratorAggregate
                 continue;
             }
 
-            // Some servers send one JSON document per data line without blank lines in between.
             $decoded = json_decode($item->data, true);
             $documents = is_array($decoded) ? [$item->data] : explode("\n", $item->data);
 

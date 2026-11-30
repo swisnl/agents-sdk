@@ -5,11 +5,6 @@ namespace Swis\Agents\Tests\Fixtures;
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
 
-/**
- * Read-only stream that returns the given chunks one read at a time. An empty
- * string chunk simulates a read that returned nothing; a null chunk simulates a
- * read that hit its timeout and threw, the way Guzzle's stream does.
- */
 class ScriptedStream implements StreamInterface
 {
     public int $reads = 0;

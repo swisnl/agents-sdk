@@ -2,10 +2,6 @@
 
 namespace Swis\Agents\Compat;
 
-/**
- * Fills in fields that OpenAI-compatible gateways (LiteLLM, vLLM) omit or rename
- * in Responses API payloads, so strict parsers such as openai-php accept them.
- */
 final class ResponsesPayloadNormalizer
 {
     private const RENAMED_EVENTS = [

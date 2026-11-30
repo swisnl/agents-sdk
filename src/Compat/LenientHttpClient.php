@@ -12,10 +12,6 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 
-/**
- * PSR-18 decorator that normalizes Responses API payloads from OpenAI-compatible
- * gateways before openai-php parses them. Use applyTo() on an OpenAI factory.
- */
 final class LenientHttpClient implements ClientInterface
 {
     private readonly ClientInterface $inner;

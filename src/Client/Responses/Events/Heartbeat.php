@@ -2,10 +2,6 @@
 
 namespace Swis\Agents\Client\Responses\Events;
 
-/**
- * Emitted for SSE comments, keepalive data events and idle gaps in the stream,
- * so consumers can keep their own downstream connection alive.
- */
 final readonly class Heartbeat extends Event
 {
     public const COMMENT = 'comment';

@@ -127,6 +127,22 @@ $agent = new Agent(
 
 A conversation captured in stateful mode cannot be resumed statelessly without losing reasoning continuity — stateful runs never see the encrypted reasoning items.
 
+## OpenAI-compatible gateways (LiteLLM, vLLM)
+
+Gateways such as LiteLLM and vLLM serve the Responses API but omit fields that `openai-php/client` requires (`sequence_number`, `summary_index`, `tool_choice`, token details, …) and emit extra events such as `response.reasoning_part.added`. Wrap the HTTP client in `LenientHttpClient` so these payloads are completed before `openai-php/client` parses them:
+
+```php
+use Swis\Agents\Compat\LenientHttpClient;
+
+$client = (new LenientHttpClient())   // or new LenientHttpClient($yourPsr18Client)
+    ->applyTo(OpenAI::factory()->withBaseUri('litellm.example.com/v1')->withApiKey($key))
+    ->make();
+
+$orchestrator->withClient($client);
+```
+
+Only responses to `/responses` requests are rewritten. `response.reasoning_part.*` events are passed on as `response.reasoning_summary_part.*`.
+
 ## Defining Tools
 
 Tools are capabilities that agents can use to perform actions. To create a custom tool:

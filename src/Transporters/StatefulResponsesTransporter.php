@@ -2,8 +2,8 @@
 
 namespace Swis\Agents\Transporters;
 
-use OpenAI\Responses\Responses\CreateResponse;
 use Swis\Agents\Agent;
+use Swis\Agents\Client\Responses\Response;
 use Swis\Agents\Interfaces\MessageInterface;
 use Swis\Agents\Message;
 use Swis\Agents\Orchestrator\RunContext;
@@ -118,7 +118,7 @@ class StatefulResponsesTransporter extends BasesResponsesTransporter
     /**
      * Capture the server-side response id for the next turn.
      */
-    protected function captureResponseMetadata(Agent $agent, RunContext $context, CreateResponse $response): void
+    protected function captureResponseMetadata(Agent $agent, RunContext $context, Response $response): void
     {
         $context->withPreviousResponseId($response->id);
     }

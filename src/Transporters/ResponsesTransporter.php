@@ -2,8 +2,8 @@
 
 namespace Swis\Agents\Transporters;
 
-use OpenAI\Responses\Responses\CreateResponse;
 use Swis\Agents\Agent;
+use Swis\Agents\Client\Responses\Response;
 use Swis\Agents\Interfaces\MessageInterface;
 use Swis\Agents\Orchestrator\RunContext;
 
@@ -73,7 +73,7 @@ class ResponsesTransporter extends BasesResponsesTransporter
      * self-contained. We do, however, capture the reasoning items so the next
      * turn can replay them.
      */
-    protected function captureResponseMetadata(Agent $agent, RunContext $context, CreateResponse $response): void
+    protected function captureResponseMetadata(Agent $agent, RunContext $context, Response $response): void
     {
         foreach ($this->reasoningItemsFromResponse($response) as $reasoningItem) {
             $context->addMessage($reasoningItem, $agent);

@@ -3,6 +3,7 @@
 namespace Swis\Agents;
 
 use OpenAI\Responses\Responses\CreateStreamedResponse;
+use Swis\Agents\Client\Responses\Events\Event;
 use Swis\Agents\Interfaces\AgentInterface;
 use Swis\Agents\Interfaces\MessageInterface;
 use Swis\Agents\Orchestrator\RunContext;
@@ -67,8 +68,14 @@ abstract class AgentObserver
     {
     }
 
+    public function onResponseEvent(AgentInterface $agent, Event $event, RunContext $context): void
+    {
+    }
+
     /**
      * Called during streaming when an SSE event is received
+     *
+     * @deprecated Use onResponseEvent()
      *
      * @param RunContext $context The run context
      * @param AgentInterface $agent The agent that generated the reasoning token

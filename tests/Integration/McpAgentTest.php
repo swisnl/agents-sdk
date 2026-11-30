@@ -2,7 +2,7 @@
 
 namespace Swis\Agents\Tests\Integration;
 
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use Swis\Agents\Agent;
 use Swis\Agents\Mcp\McpConnection;
 use Swis\Agents\Response\ReasoningItem;
@@ -15,7 +15,7 @@ use Swis\McpClient\Schema\Tool as McpToolDefinition;
 
 class McpAgentTest extends BaseOrchestratorTestCase
 {
-    private Client|MockObject $mcpClient;
+    private Client&Stub $mcpClient;
     private McpConnection $mcpConnection;
 
     protected function setUp(): void
@@ -23,15 +23,15 @@ class McpAgentTest extends BaseOrchestratorTestCase
         parent::setUp();
 
         // Create a mock MCP client
-        $this->mcpClient = $this->createMock(Client::class);
+        $this->mcpClient = $this->createStub(Client::class);
 
         // Configure the client to return a list of tools
         $listToolsResult = $this->createToolsResultMock();
         $this->mcpClient->method('listTools')->willReturn($listToolsResult);
 
         // Configure the client to return a calculation result
-        $callToolResult = $this->createMock(CallToolResult::class);
-        $textContent = $this->createMock(TextContent::class);
+        $callToolResult = $this->createStub(CallToolResult::class);
+        $textContent = $this->createStub(TextContent::class);
         $textContent->method('getText')->willReturn('12');
         $callToolResult->method('getContent')->willReturn([$textContent]);
         $this->mcpClient->method('callTool')->willReturn($callToolResult);
@@ -104,12 +104,12 @@ class McpAgentTest extends BaseOrchestratorTestCase
     /**
      * Create a mock ListToolsResult with a calculate tool
      */
-    private function createToolsResultMock(): ListToolsResult|MockObject
+    private function createToolsResultMock(): ListToolsResult&Stub
     {
-        $listToolsResult = $this->createMock(ListToolsResult::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
 
         // Create a mock tool definition
-        $toolDefinition = $this->createMock(McpToolDefinition::class);
+        $toolDefinition = $this->createStub(McpToolDefinition::class);
         $toolDefinition->method('getName')->willReturn('calculate');
         $toolDefinition->method('getDescription')->willReturn('Calculate a mathematical expression');
         $toolDefinition->method('getSchema')->willReturn([

@@ -28,7 +28,7 @@ class MessageTest extends TestCase
      */
     public function testMessageWithOwner(): void
     {
-        $agent = $this->createMock(AgentInterface::class);
+        $agent = $this->createStub(AgentInterface::class);
 
         $message = new Message(
             role: Message::ROLE_ASSISTANT,

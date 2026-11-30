@@ -2,11 +2,13 @@
 
 namespace Swis\Agents\Transporters;
 
-use OpenAI\Responses\Responses\CreateResponse;
-use OpenAI\Responses\Responses\Output\OutputMessage;
-use OpenAI\Responses\Responses\Output\OutputMessageContentOutputText;
-use OpenAI\Responses\Responses\Output\OutputReasoning;
 use Swis\Agents\Agent;
+use Swis\Agents\Client\Responses\Output\OutputFunctionCall;
+use Swis\Agents\Client\Responses\Output\OutputItem;
+use Swis\Agents\Client\Responses\Output\OutputMessage;
+use Swis\Agents\Client\Responses\Output\OutputReasoning;
+use Swis\Agents\Client\Responses\Response;
+use Swis\Agents\Client\Support\Data;
 use Swis\Agents\Helpers\ToolHelper;
 use Swis\Agents\Interfaces\MessageInterface;
 use Swis\Agents\Interfaces\Transporter;
@@ -114,7 +116,7 @@ abstract class BasesResponsesTransporter implements Transporter
      */
     protected function invokeDirect(Agent $agent, RunContext $context, array $payload): void
     {
-        $response = $context->client()->responses()->create($payload);
+        $response = $context->responsesClient()->create($payload);
         $this->handleResponse($agent, $context, $response);
     }
 
@@ -125,7 +127,7 @@ abstract class BasesResponsesTransporter implements Transporter
      */
     protected function invokeStreamed(Agent $agent, RunContext $context, array $payload): void
     {
-        $response = $context->client()->responses()->createStreamed($payload);
+        $response = $context->responsesClient()->createStreamed($payload);
         $streamedResponse = new ResponsesStreamedResponseWrapper($response, $agent);
 
         $message = '';
@@ -139,7 +141,7 @@ abstract class BasesResponsesTransporter implements Transporter
             $lastPayload = $responsePayload;
         }
 
-        if (! empty($message) && isset($lastPayload) && $this->streamedResponseNeedsFinalAssistantMessage($streamedResponse)) {
+        if (! empty($message) && $this->streamedResponseNeedsFinalAssistantMessage($streamedResponse)) {
             $lastPayload->content = $message;
             $context->addAgentMessage($lastPayload, $agent);
             if ($context->lastMessage() !== null) {
@@ -156,7 +158,7 @@ abstract class BasesResponsesTransporter implements Transporter
     /**
      * Process a non-streamed API response.
      */
-    protected function handleResponse(Agent $agent, RunContext $context, CreateResponse $response): void
+    protected function handleResponse(Agent $agent, RunContext $context, Response $response): void
     {
         $this->captureResponseMetadata($agent, $context, $response);
 
@@ -178,14 +180,14 @@ abstract class BasesResponsesTransporter implements Transporter
     /**
      * Record response-level metadata (response id, reasoning items, ...) on the context.
      */
-    protected function captureResponseMetadata(Agent $agent, RunContext $context, CreateResponse $response): void
+    protected function captureResponseMetadata(Agent $agent, RunContext $context, Response $response): void
     {
     }
 
     /**
      * Extract the assistant text payload from the response output.
      */
-    protected function payloadFromResponse(CreateResponse $response): Payload
+    protected function payloadFromResponse(Response $response): Payload
     {
         $content = '';
         $role = null;
@@ -195,10 +197,7 @@ abstract class BasesResponsesTransporter implements Transporter
                 continue;
             }
 
-            $contents = array_filter($item->content, fn ($content) => $content instanceof OutputMessageContentOutputText);
-            $contents = array_map(fn ($content) => $content->text, $contents);
-
-            $content .= implode($contents);
+            $content .= $item->text();
             $role = $item->role;
             $itemId = $item->id ?: $itemId;
         }
@@ -216,7 +215,7 @@ abstract class BasesResponsesTransporter implements Transporter
     /**
      * Handle responses that contain tool calls.
      */
-    protected function handleToolCallResponse(Agent $agent, RunContext $context, CreateResponse $response): void
+    protected function handleToolCallResponse(Agent $agent, RunContext $context, Response $response): void
     {
         $toolCalls = $this->toolCallsFromResponse($response);
         $agent->executeTools($toolCalls);
@@ -225,7 +224,7 @@ abstract class BasesResponsesTransporter implements Transporter
     /**
      * Determine if the response contains tool calls.
      */
-    protected function isToolCall(CreateResponse $response): bool
+    protected function isToolCall(Response $response): bool
     {
         foreach ($response->output as $item) {
             if (in_array($item->type, self::TOOL_CALL_ITEM_TYPES, true)) {
@@ -241,23 +240,35 @@ abstract class BasesResponsesTransporter implements Transporter
      *
      * @return array<ToolCall>
      */
-    protected function toolCallsFromResponse(CreateResponse $response): array
+    protected function toolCallsFromResponse(Response $response): array
     {
         $toolCalls = [];
         foreach ($response->output as $item) {
-            if (! in_array($item->type, self::TOOL_CALL_ITEM_TYPES, true)) {
-                continue;
+            if (in_array($item->type, self::TOOL_CALL_ITEM_TYPES, true)) {
+                $toolCalls[] = self::toolCallFromOutputItem($item);
             }
-
-            $toolCalls[] = new ToolCall(
-                tool: $item->name ?? $item->type,
-                id: $item->callId ?? $item->id,
-                argumentsPayload: $item->arguments ?? null,
-                itemId: $item->id ?? null,
-            );
         }
 
         return $toolCalls;
+    }
+
+    public static function toolCallFromOutputItem(OutputItem $item): ToolCall
+    {
+        if ($item instanceof OutputFunctionCall) {
+            return new ToolCall(
+                tool: $item->name !== '' ? $item->name : $item->type,
+                id: $item->callId,
+                argumentsPayload: $item->arguments,
+                itemId: $item->id,
+            );
+        }
+
+        return new ToolCall(
+            tool: Data::nullableString($item->raw, 'name') ?? $item->type,
+            id: Data::nullableString($item->raw, 'call_id') ?? (string) $item->id,
+            argumentsPayload: Data::nullableString($item->raw, 'arguments'),
+            itemId: $item->id,
+        );
     }
 
     /**
@@ -266,7 +277,7 @@ abstract class BasesResponsesTransporter implements Transporter
      *
      * @return array<ReasoningItem>
      */
-    protected function reasoningItemsFromResponse(CreateResponse $response): array
+    protected function reasoningItemsFromResponse(Response $response): array
     {
         $items = [];
         foreach ($response->output as $item) {
@@ -275,8 +286,8 @@ abstract class BasesResponsesTransporter implements Transporter
             }
 
             $items[] = new ReasoningItem(
-                id: $item->id,
-                encryptedContent: $item->encryptedContent ?? null,
+                id: (string) $item->id,
+                encryptedContent: $item->encryptedContent,
                 summary: $this->extractReasoningSummary($item),
             );
         }
@@ -291,8 +302,20 @@ abstract class BasesResponsesTransporter implements Transporter
      */
     protected function extractReasoningSummary(OutputReasoning $item): array
     {
-        return array_map(function ($summary) {
-            return $summary->toArray();
-        }, $item->summary);
+        return self::reasoningSummaryFromOutputItem($item);
+    }
+
+    /**
+     * @return array<int, array{text: string, type: string}>
+     */
+    public static function reasoningSummaryFromOutputItem(OutputReasoning $item): array
+    {
+        return array_map(
+            static fn (array $summary): array => [
+                'text' => Data::string($summary, 'text'),
+                'type' => Data::string($summary, 'type', 'summary_text'),
+            ],
+            Data::arrays($item->raw, 'summary'),
+        );
     }
 }

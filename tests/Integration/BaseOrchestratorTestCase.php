@@ -6,6 +6,7 @@ use OpenAI\Client as OpenAIClient;
 use OpenAI\Factory;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Swis\Agents\Client\Client as NativeClient;
 use Swis\Agents\Orchestrator;
 use Swis\Agents\Tests\Fixtures\ResponseBuilder;
 use Swis\Http\Fixture\Client;
@@ -32,5 +33,13 @@ abstract class BaseOrchestratorTestCase extends TestCase
         $this->orchestrator = (new Orchestrator('Workflow'))
             ->withClient($this->client)
             ->disableTracing();
+
+        if (getenv('AGENTS_SDK_TEST_CLIENT') === 'native') {
+            $this->orchestrator->withClient(new NativeClient(
+                baseUri: 'https://api.openai.com/v1',
+                apiKey: 'test-api-key',
+                httpClient: $httpClient,
+            ));
+        }
     }
 }

@@ -4,10 +4,12 @@ namespace Swis\Agents;
 
 use Closure;
 use OpenAI\Contracts\ClientContract;
+use Swis\Agents\Client\Client as NativeClient;
 use Swis\Agents\Helpers\ConversationSerializer;
 use Swis\Agents\Helpers\EnvHelper;
 use Swis\Agents\Interfaces\AgentInterface;
 use Swis\Agents\Interfaces\MessageInterface;
+use Swis\Agents\Interfaces\ResponsesClient;
 use Swis\Agents\Interfaces\TracingProcessorInterface;
 use Swis\Agents\Orchestrator\RunContext;
 use Swis\Agents\Orchestrator\StreamedAgentObserver;
@@ -88,10 +90,10 @@ class Orchestrator
     /**
      * Set the OpenAI client to use for this orchestration
      *
-     * @param ClientContract $client The OpenAI client
+     * @param ClientContract|NativeClient|ResponsesClient $client The client, see RunContext::withClient()
      * @return self
      */
-    public function withClient(ClientContract $client): self
+    public function withClient(ClientContract|NativeClient|ResponsesClient $client): self
     {
         $this->context->withClient($client);
 

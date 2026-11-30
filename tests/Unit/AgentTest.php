@@ -51,7 +51,7 @@ class AgentTest extends TestCase
      */
     public function testAgentWithTools(): void
     {
-        $mockTool = $this->createMock(Tool::class);
+        $mockTool = $this->createStub(Tool::class);
         $mockTool->method('name')->willReturn('mock_tool');
 
         $agent = new Agent(
@@ -86,7 +86,7 @@ class AgentTest extends TestCase
     {
         $agent = new Agent(name: 'TestAgent');
 
-        $mockTool = $this->createMock(Tool::class);
+        $mockTool = $this->createStub(Tool::class);
         $mockTool->method('name')->willReturn('mock_tool');
 
         $handoffAgent = new Agent(name: 'HandoffAgent');

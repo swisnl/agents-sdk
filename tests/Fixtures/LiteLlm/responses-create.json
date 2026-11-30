@@ -1,0 +1,41 @@
+{
+  "id": "resp_litellm_1",
+  "object": "response",
+  "created_at": 1764500000,
+  "status": "completed",
+  "model": "Qwen3.6 35B [NL][agent]",
+  "output": [
+    {
+      "id": "rs_9e132eb4",
+      "type": "reasoning",
+      "status": "completed"
+    },
+    {
+      "id": "msg_9e132eb5",
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Hallo! Waarmee kan ik je helpen?"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "verbosity": "medium"
+  },
+  "usage": {
+    "input_tokens": 42,
+    "output_tokens": 17,
+    "total_tokens": 59
+  },
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "description": "Look something up"
+    }
+  ]
+}

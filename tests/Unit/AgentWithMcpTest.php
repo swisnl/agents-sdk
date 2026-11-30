@@ -18,8 +18,8 @@ class AgentWithMcpTest extends TestCase
     public function testAgentWithMcpConnections(): void
     {
         // Create mock MCP connections
-        $connection1 = $this->createMock(McpConnection::class);
-        $connection2 = $this->createMock(McpConnection::class);
+        $connection1 = $this->createStub(McpConnection::class);
+        $connection2 = $this->createStub(McpConnection::class);
 
         // Configure names for the connections
         $connection1->method('getName')->willReturn('connection-1');
@@ -44,10 +44,10 @@ class AgentWithMcpTest extends TestCase
     public function testAgentWithMcpTools(): void
     {
         // Create mock objects
-        $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
-        $toolDefinition1 = $this->createMock(McpToolDefinition::class);
-        $toolDefinition2 = $this->createMock(McpToolDefinition::class);
+        $client = $this->createStub(Client::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
+        $toolDefinition1 = $this->createStub(McpToolDefinition::class);
+        $toolDefinition2 = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior for tool definitions
         $toolDefinition1->method('getName')->willReturn('tool-1');
@@ -110,9 +110,9 @@ class AgentWithMcpTest extends TestCase
         };
 
         // Create mock objects for MCP
-        $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
-        $toolDefinition = $this->createMock(McpToolDefinition::class);
+        $client = $this->createStub(Client::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
+        $toolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $toolDefinition->method('getName')->willReturn('mcp-tool');
@@ -154,7 +154,6 @@ class AgentWithMcpTest extends TestCase
     {
         $reflection = new \ReflectionClass($agent);
         $method = $reflection->getMethod('executableTools');
-        $method->setAccessible(true);
         $tools = $method->invoke($agent);
 
         return $tools;

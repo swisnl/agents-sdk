@@ -89,7 +89,6 @@ class HandoffTest extends TestCase
 
         // Access protected method via reflection to test
         $reflection = new \ReflectionMethod($agent, 'executableTools');
-        $reflection->setAccessible(true);
 
         $tools = $reflection->invoke($agent);
 

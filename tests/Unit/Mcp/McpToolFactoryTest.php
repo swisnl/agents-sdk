@@ -16,8 +16,8 @@ class McpToolFactoryTest extends TestCase
     public function testCreateTool(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $mcpToolDefinition->method('getName')->willReturn('test-tool');
@@ -41,9 +41,9 @@ class McpToolFactoryTest extends TestCase
     public function testCreateTools(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition1 = $this->createMock(McpToolDefinition::class);
-        $mcpToolDefinition2 = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition1 = $this->createStub(McpToolDefinition::class);
+        $mcpToolDefinition2 = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $mcpToolDefinition1->method('getName')->willReturn('tool-1');
@@ -77,7 +77,7 @@ class McpToolFactoryTest extends TestCase
     public function testCreateToolsWithEmptyArray(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
+        $connection = $this->createStub(McpConnection::class);
 
         // Create tools using factory with empty array
         $tools = McpToolFactory::createTools($connection, []);
@@ -92,8 +92,8 @@ class McpToolFactoryTest extends TestCase
      */
     public function testCreateToolsWithAlternateNames(): void
     {
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         $mcpToolDefinition->method('getName')->willReturn('real-tool-name');
         $mcpToolDefinition->method('getDescription')->willReturn('Real tool description');
@@ -116,8 +116,8 @@ class McpToolFactoryTest extends TestCase
      */
     public function testCreateToolsWithAlternateDescriptions(): void
     {
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         $mcpToolDefinition->method('getName')->willReturn('real-tool-name');
         $mcpToolDefinition->method('getDescription')->willReturn('Original description');

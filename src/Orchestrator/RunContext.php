@@ -5,10 +5,13 @@ namespace Swis\Agents\Orchestrator;
 use OpenAI;
 use OpenAI\Contracts\ClientContract;
 use Swis\Agents\AgentObserver;
+use Swis\Agents\Client\Client as NativeClient;
+use Swis\Agents\Client\OpenAIPhp\OpenAIPhpAdapter;
 use Swis\Agents\Helpers\EnvHelper;
 use Swis\Agents\Interfaces\AgentInterface;
 use Swis\Agents\Interfaces\MessageInterface;
 use Swis\Agents\Interfaces\OwnableMessageInterface;
+use Swis\Agents\Interfaces\ResponsesClient;
 use Swis\Agents\Message;
 use Swis\Agents\Response\Payload;
 use Swis\Agents\Tool\ToolOutput;
@@ -29,6 +32,11 @@ class RunContext
      * The OpenAI client instance
      */
     protected ClientContract $client;
+
+    /**
+     * The client for the Responses API; derived from $client when not set explicitly
+     */
+    protected ?ResponsesClient $responsesClient = null;
 
     /**
      * The conversation history of messages
@@ -102,14 +110,25 @@ class RunContext
     }
 
     /**
-     * Set the OpenAI client to use
+     * Set the client to use.
      *
-     * @param ClientContract $client The OpenAI client
+     * An openai-php client is used for both Chat Completions and (through an adapter) the
+     * Responses API. The native client or another ResponsesClient only replaces the
+     * Responses API client; Chat Completions keep using the openai-php client.
+     *
+     * @param ClientContract|NativeClient|ResponsesClient $client
      * @return self
      */
-    public function withClient(ClientContract $client): self
+    public function withClient(ClientContract|NativeClient|ResponsesClient $client): self
     {
-        $this->client = $client;
+        if ($client instanceof ClientContract) {
+            $this->client = $client;
+            $this->responsesClient = null;
+
+            return $this;
+        }
+
+        $this->responsesClient = $client instanceof NativeClient ? $client->responses() : $client;
 
         return $this;
     }
@@ -313,6 +332,18 @@ class RunContext
     public function client(): ClientContract
     {
         return $this->client;
+    }
+
+    /**
+     * Get the client for the Responses API
+     */
+    public function responsesClient(): ResponsesClient
+    {
+        if ($this->responsesClient === null || ($this->responsesClient instanceof OpenAIPhpAdapter && $this->responsesClient->client() !== $this->client)) {
+            $this->responsesClient = new OpenAIPhpAdapter($this->client);
+        }
+
+        return $this->responsesClient;
     }
 
     /**

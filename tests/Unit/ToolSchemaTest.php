@@ -203,6 +203,8 @@ class ToolSchemaTest extends TestCase
         $searchTool = new class ($searchFilterClass) extends Tool {
             private string $filterClass;
 
+            private array $filtersMetadata = [];
+
             #[ToolParameter('The search phrase.'), Required]
             public string $searchPhrase;
 

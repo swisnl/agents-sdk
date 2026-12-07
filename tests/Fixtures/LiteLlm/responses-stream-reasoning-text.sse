@@ -1,0 +1,40 @@
+data: {"type": "response.created", "response": {"id": "resp_litellm_1", "object": "response", "created_at": 1764500000, "status": "in_progress", "model": "Qwen3.6 35B [NL][agent]", "output": [], "text": {"verbosity": "medium"}, "usage": null}}
+
+data: {"type": "response.output_item.added", "output_index": 0, "item": {"id": "rs_9e132eb4", "type": "reasoning", "status": "in_progress"}}
+
+data: {"type": "response.reasoning_part.added", "content_index": 0, "item_id": "rs_9e132eb4", "output_index": 0, "part": {"text": "", "type": "reasoning_text"}, "model": "Qwen3.6 35B [NL][agent]"}
+
+data: {"type": "response.reasoning_summary_text.delta", "item_id": "rs_9e132eb4", "output_index": 0, "delta": "Even "}
+
+data: {"type": "response.reasoning_summary_text.delta", "item_id": "rs_9e132eb4", "output_index": 0, "delta": "nadenken."}
+
+data: {"type": "response.reasoning_summary_text.done", "item_id": "rs_9e132eb4", "output_index": 0, "text": "Even nadenken."}
+
+data: {"type": "response.reasoning_part.done", "content_index": 0, "item_id": "rs_9e132eb4", "output_index": 0, "part": {"text": "Even nadenken.", "type": "reasoning_text"}, "sequence_number": 5, "model": "Qwen3.6 35B [NL][agent]"}
+
+data: {"type": "response.reasoning_text.delta", "item_id": "rs_9e132eb4", "delta": "Even"}
+
+data: {"type": "response.output_item.done", "output_index": 0, "item": {"id": "rs_9e132eb4", "type": "reasoning", "status": "completed"}}
+
+: keepalive
+
+data: {"type": "response.output_item.added", "output_index": 1, "item": {"id": "msg_9e132eb5", "type": "message", "role": "assistant", "status": "in_progress", "content": []}}
+
+data: {"type": "response.content_part.added", "content_index": 0, "item_id": "msg_9e132eb5", "output_index": 1, "part": {"type": "reasoning_text", "reasoning": ""}}
+
+data: {"type": "response.output_text.delta", "content_index": 0, "item_id": "msg_9e132eb5", "output_index": 1, "delta": "Hallo! "}
+
+data: {"type": "response.output_text.delta", "content_index": 0, "item_id": "msg_9e132eb5", "output_index": 1, "delta": "Waarmee kan ik "}
+
+data: {"type": "response.output_text.delta", "content_index": 0, "item_id": "msg_9e132eb5", "output_index": 1, "delta": "je helpen?"}
+
+data: {"type": "response.output_text.done", "content_index": 0, "item_id": "msg_9e132eb5", "output_index": 1, "text": "Hallo! Waarmee kan ik je helpen?"}
+
+data: {"type": "response.content_part.done", "content_index": 0, "item_id": "msg_9e132eb5", "output_index": 1, "part": {"type": "output_text", "text": "Hallo! Waarmee kan ik je helpen?"}}
+
+data: {"type": "response.output_item.done", "output_index": 1, "item": {"id": "msg_9e132eb5", "type": "message", "role": "assistant", "status": "completed", "content": [{"type": "output_text", "text": "Hallo! Waarmee kan ik je helpen?"}]}}
+
+data: {"type": "response.completed", "response": {"id": "resp_litellm_1", "object": "response", "created_at": 1764500000, "status": "completed", "model": "Qwen3.6 35B [NL][agent]", "output": [{"id": "rs_9e132eb4", "type": "reasoning", "status": "completed"}, {"id": "msg_9e132eb5", "type": "message", "role": "assistant", "status": "completed", "content": [{"type": "output_text", "text": "Hallo! Waarmee kan ik je helpen?"}]}], "text": {"verbosity": "medium"}, "usage": {"input_tokens": 42, "output_tokens": 17, "total_tokens": 59}, "tools": [{"type": "function", "name": "lookup", "description": "Look something up"}]}}
+
+data: [DONE]
+

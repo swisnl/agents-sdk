@@ -43,7 +43,7 @@ class TransporterTest extends TestCase
      */
     public function testCustomTransporterCanBeInjected(): void
     {
-        $mock = $this->createMock(Transporter::class);
+        $mock = $this->createStub(Transporter::class);
         $agent = new Agent('Test');
         $agent->withTransporter($mock);
 

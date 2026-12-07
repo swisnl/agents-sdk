@@ -189,7 +189,7 @@ class ChatCompletionTransporter implements Transporter
             $lastPayload = $responsePayload;
         }
 
-        if (! empty($message) && isset($lastPayload)) {
+        if (! empty($message)) {
             $lastPayload->content = $message;
             $context->addAgentMessage($lastPayload, $agent);
             if ($context->lastMessage() !== null) {

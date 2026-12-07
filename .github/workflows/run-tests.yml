@@ -54,3 +54,8 @@ jobs:
 
       - name: Execute tests
         run: vendor/bin/phpunit
+
+      - name: Execute tests with the native client
+        run: vendor/bin/phpunit
+        env:
+          AGENTS_SDK_TEST_CLIENT: native

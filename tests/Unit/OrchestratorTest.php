@@ -55,13 +55,12 @@ class OrchestratorTest extends TestCase
      */
     public function testOrchestratorWithAgentObserver(): void
     {
-        $observer = $this->createMock(AgentObserver::class);
+        $observer = $this->createStub(AgentObserver::class);
 
         $orchestrator = new Orchestrator('TestWorkflow');
         $orchestrator->withAgentObserver($observer);
 
         $reflectionProperty = new \ReflectionProperty($orchestrator->context, 'agentObservers');
-        $reflectionProperty->setAccessible(true);
 
         $this->assertCount(1, $reflectionProperty->getValue($orchestrator->context));
     }
@@ -71,13 +70,12 @@ class OrchestratorTest extends TestCase
      */
     public function testOrchestratorWithToolObserver(): void
     {
-        $observer = $this->createMock(ToolObserver::class);
+        $observer = $this->createStub(ToolObserver::class);
 
         $orchestrator = new Orchestrator('TestWorkflow');
         $orchestrator->withToolObserver($observer);
 
         $reflectionProperty = new \ReflectionProperty($orchestrator->context, 'toolObservers');
-        $reflectionProperty->setAccessible(true);
 
         $this->assertCount(1, $reflectionProperty->getValue($orchestrator->context));
     }
@@ -92,7 +90,6 @@ class OrchestratorTest extends TestCase
         $orchestrator->enableTracing();
 
         $reflectionProperty = new \ReflectionProperty(Orchestrator::class, 'tracingEnabled');
-        $reflectionProperty->setAccessible(true);
         $tracingEnabled = $reflectionProperty->getValue($orchestrator);
 
         $this->assertTrue($tracingEnabled);
@@ -104,11 +101,10 @@ class OrchestratorTest extends TestCase
         $this->assertFalse($tracingEnabled);
 
         // Test custom tracing processor
-        $mockProcessor = $this->createMock(TracingProcessorInterface::class);
+        $mockProcessor = $this->createStub(TracingProcessorInterface::class);
         $orchestrator->withTracingProcessor($mockProcessor);
 
         $reflectionProperty = new \ReflectionProperty(Orchestrator::class, 'tracingProcessor');
-        $reflectionProperty->setAccessible(true);
         $tracingProcessor = $reflectionProperty->getValue($orchestrator);
 
         $this->assertSame($mockProcessor, $tracingProcessor);
@@ -123,7 +119,6 @@ class OrchestratorTest extends TestCase
         $orchestrator->withAgentRole('custom_role');
 
         $reflectionProperty = new \ReflectionProperty(Orchestrator::class, 'agentRole');
-        $reflectionProperty->setAccessible(true);
         $agentRole = $reflectionProperty->getValue($orchestrator);
 
         $this->assertEquals('custom_role', $agentRole);

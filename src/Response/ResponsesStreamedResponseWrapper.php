@@ -4,20 +4,20 @@ namespace Swis\Agents\Response;
 
 use Generator;
 use IteratorAggregate;
-use OpenAI\Responses\Responses\CreateResponse;
-use OpenAI\Responses\Responses\CreateStreamedResponse;
-use OpenAI\Responses\Responses\Output\OutputFunctionToolCall;
-use OpenAI\Responses\Responses\Output\OutputMessage;
-use OpenAI\Responses\Responses\Output\OutputReasoning;
-use OpenAI\Responses\Responses\Output\OutputReasoningSummary;
-use OpenAI\Responses\Responses\Streaming\OutputItem;
-use OpenAI\Responses\Responses\Streaming\OutputTextDelta;
-use OpenAI\Responses\Responses\Streaming\ReasoningSummaryTextDelta;
-use OpenAI\Responses\Responses\Streaming\ReasoningSummaryTextDone;
-use OpenAI\Responses\StreamResponse;
+use Swis\Agents\Client\OpenAIPhp\StreamEventBridge;
+use Swis\Agents\Client\Responses\Events\Event;
+use Swis\Agents\Client\Responses\Events\OutputItemEvent;
+use Swis\Agents\Client\Responses\Events\ReasoningDelta;
+use Swis\Agents\Client\Responses\Events\ReasoningDone;
+use Swis\Agents\Client\Responses\Events\ResponseEvent;
+use Swis\Agents\Client\Responses\Events\TextDelta;
+use Swis\Agents\Client\Responses\Output\OutputFunctionCall;
+use Swis\Agents\Client\Responses\Output\OutputMessage;
+use Swis\Agents\Client\Responses\Output\OutputReasoning;
 use Swis\Agents\Interfaces\AgentInterface;
 use Swis\Agents\Interfaces\MessageInterface;
 use Swis\Agents\Message;
+use Swis\Agents\Orchestrator\RunContext;
 use Swis\Agents\Transporters\BasesResponsesTransporter;
 
 /**
@@ -29,7 +29,7 @@ class ResponsesStreamedResponseWrapper implements IteratorAggregate
 {
     protected bool $isFinished = false;
 
-    /** @var array<CreateStreamedResponse> */
+    /** @var array<Event> */
     protected array $generated = [];
 
     /** @var array<ReasoningItem> */
@@ -41,11 +41,11 @@ class ResponsesStreamedResponseWrapper implements IteratorAggregate
     protected ?string $assistantItemId = null;
 
     /**
-     * @param StreamResponse<CreateStreamedResponse> $response The streamed response from the API.
+     * @param iterable<Event> $response The streamed events from the Responses client.
      * @param AgentInterface $agent The agent handling tool calls.
      */
     public function __construct(
-        protected StreamResponse $response,
+        protected iterable $response,
         protected AgentInterface $agent
     ) {
     }
@@ -70,32 +70,20 @@ class ResponsesStreamedResponseWrapper implements IteratorAggregate
     }
 
     /**
-     * Extract text from the streamed response chunk.
+     * Determine if the event carries a finished tool call.
      */
-    protected function getText(OutputTextDelta|ReasoningSummaryTextDelta $response): string
+    protected function isToolCall(Event $event): bool
     {
-        return $response->delta;
-    }
-
-    /**
-     * Determine if the response chunk contains tool calls.
-     */
-    protected function isToolCall(mixed $response): bool
-    {
-        if (! $response instanceof OutputItem) {
+        if (! $event instanceof OutputItemEvent) {
             return false;
         }
 
         // Ensure the tool call and all of its arguments are completely generated before proceeding
-        if (isset($response->item->status) && $response->item->status !== 'completed') {
+        if ($event->item->status !== null && $event->item->status !== 'completed') {
             return false;
         }
 
-        if (! in_array($response->item->type, $this->applicableToolCallItemTypes(), true)) {
-            return false;
-        }
-
-        return true;
+        return in_array($event->item->type, $this->applicableToolCallItemTypes(), true);
     }
 
     /**
@@ -107,16 +95,11 @@ class ResponsesStreamedResponseWrapper implements IteratorAggregate
     }
 
     /**
-     * Capture a Tool call from the response output item.
+     * Capture a Tool call from the output item event.
      */
-    protected function captureToolCall(OutputItem $response): ToolCall
+    protected function captureToolCall(OutputItemEvent $event): ToolCall
     {
-        return new ToolCall(
-            tool: $response->item->name ?? $response->item->type,
-            id: $response->item->callId ?? $response->item->id,
-            argumentsPayload: $response->item->arguments ?? null,
-            itemId: $response->item->id ?? null,
-        );
+        return BasesResponsesTransporter::toolCallFromOutputItem($event->item);
     }
 
     /**
@@ -124,87 +107,76 @@ class ResponsesStreamedResponseWrapper implements IteratorAggregate
      */
     public function getIterator(): Generator
     {
-        $generated = $this->generated;
-        if (! $this->isFinished) {
-            $generated = $this->response->getIterator();
-        }
+        $events = $this->isFinished ? $this->generated : $this->response;
 
-        /** @var OutputItem|null $currentItem */
+        $context = $this->agent->orchestrator()->context;
+        $bridgeStreamEvents = $context->observerInvoker()->hasStreamEventObservers($context);
+
+        /** @var OutputItemEvent|null $currentItem */
         $currentItem = null;
 
         /** @var array<ToolCall> $capturedToolCalls */
         $capturedToolCalls = [];
-        foreach ($generated as $response) {
-            assert($response instanceof CreateStreamedResponse);
-            $this->generated[] = $response;
+        foreach ($events as $event) {
+            $this->generated[] = $event;
 
-            $context = $this->agent->orchestrator()->context;
-            $context->observerInvoker()->agentOnStreamEvent($context, $this->agent, $response->event, $response);
+            $this->notifyObservers($context, $event, $bridgeStreamEvents);
 
-            // We need a codepath before and after 0.19, so let's check for the new response class.
-            $hasResponseClass = class_exists('\OpenAI\Responses\Responses\Streaming\Response');
-
-            // openai-php/client < 0.19
-            if ($hasResponseClass === false && $response->event === 'response.created' && ($response->response instanceof CreateResponse)) {
-                $context->withPreviousResponseId($response->response->id);
+            if ($event instanceof ResponseEvent && $event->type === 'response.created') {
+                $context->withPreviousResponseId($event->response->id);
 
                 continue;
             }
 
-            // openai-php/client >= 0.19
-            if ($hasResponseClass === true && $response->event === 'response.created' && $response->response instanceof \OpenAI\Responses\Responses\Streaming\Response) {
-                $context->withPreviousResponseId($response->response->response->id);
-
-                continue;
+            if ($event instanceof OutputItemEvent) {
+                $currentItem = $event;
             }
 
-            if ($response->response instanceof OutputItem) {
-                $currentItem = $response->response;
-            }
-
-            if ($response->event === 'response.output_item.done' && $response->response instanceof OutputItem) {
-                if ($response->response->item instanceof OutputMessage && $response->response->item->role === Message::ROLE_ASSISTANT) {
-                    $this->assistantItemId = $response->response->item->id ?? $this->assistantItemId;
+            if ($event instanceof OutputItemEvent && $event->isDone()) {
+                if ($event->item instanceof OutputMessage && $event->item->role === Message::ROLE_ASSISTANT) {
+                    $this->assistantItemId = $event->item->id ?? $this->assistantItemId;
                 }
 
-                match (get_class($response->response->item)) {
-                    OutputMessage::class => $context->addMessage($this->messageFromOutputMessage($response->response->item), $this->agent),
-                    OutputReasoning::class => $context->addMessage($this->messageFromOutputReasoning($response->response->item), $this->agent),
-                    OutputFunctionToolCall::class => null, // ToolCall messages are added to the context by the ToolExecutor.
+                match (true) {
+                    $event->item instanceof OutputMessage => $context->addMessage($this->messageFromOutputMessage($event->item), $this->agent),
+                    $event->item instanceof OutputReasoning => $context->addMessage($this->messageFromOutputReasoning($event->item), $this->agent),
+                    $event->item instanceof OutputFunctionCall => null,
                     default => null,
                 };
             }
 
-            if ($response->response instanceof ReasoningSummaryTextDelta) {
-                $context->observerInvoker()->agentOnReasoningInterval($context, $this->agent, new Payload($this->getText($response->response), 'assistant'));
+            if ($event instanceof ReasoningDelta && $event->kind === ReasoningDelta::SUMMARY) {
+                $context->observerInvoker()->agentOnReasoningInterval($context, $this->agent, new Payload($event->delta, 'assistant'));
 
                 continue;
             }
 
-            if ($response->response instanceof ReasoningSummaryTextDone) {
-                $context->observerInvoker()->agentOnReasoning($context, $this->agent, new Message('assistant', $response->response->text));
+            if ($event instanceof ReasoningDone && $event->kind === ReasoningDelta::SUMMARY) {
+                $context->observerInvoker()->agentOnReasoning($context, $this->agent, new Message('assistant', $event->text));
 
                 continue;
             }
 
-            if ($response->response instanceof OutputTextDelta) {
+            if ($event instanceof TextDelta) {
+                $item = $currentItem?->item;
+
                 yield new Payload(
-                    content: $this->getText($response->response),
-                    role: $currentItem?->item->role ?? null,
-                    itemId: $currentItem?->item->id ?? null,
+                    content: $event->delta,
+                    role: $item instanceof OutputMessage ? $item->role : null,
+                    itemId: $item?->id,
                 );
 
                 continue;
             }
 
             // Start collecting all parallel Tool calls,
-            if ($this->isToolCall($response->response)) {
-                assert($response->response instanceof OutputItem);
-                $capturedToolCalls[] = $this->captureToolCall($response->response);
+            if ($this->isToolCall($event)) {
+                assert($event instanceof OutputItemEvent);
+                $capturedToolCalls[] = $this->captureToolCall($event);
             }
 
             // and execute them when done collecting
-            if (! empty($capturedToolCalls) && $response->event === 'response.completed') {
+            if (! empty($capturedToolCalls) && $event->type === 'response.completed') {
                 $this->agent->executeTools($capturedToolCalls);
 
                 break;
@@ -214,25 +186,37 @@ class ResponsesStreamedResponseWrapper implements IteratorAggregate
         $this->isFinished = true;
     }
 
+    protected function notifyObservers(RunContext $context, Event $event, bool $bridgeStreamEvents): void
+    {
+        $context->observerInvoker()->agentOnResponseEvent($context, $this->agent, $event);
+
+        if (! $bridgeStreamEvents) {
+            return;
+        }
+
+        $streamEvent = StreamEventBridge::toOpenAIPhp($event, $context->responsesClient());
+        if ($streamEvent !== null) {
+            $context->observerInvoker()->agentOnStreamEvent($context, $this->agent, $streamEvent->event, $streamEvent);
+        }
+    }
+
     protected function messageFromOutputMessage(OutputMessage $item): MessageInterface
     {
-        $content = array_values($item->content)[0] ?? null;
+        $content = $item->content[0] ?? null;
 
         return new Message(
             role: $item->role,
-            content: $content->text ?? null,
+            content: $content === null || $content->type === 'refusal' ? null : $content->text,
             itemId: $item->id,
         );
     }
 
     protected function messageFromOutputReasoning(OutputReasoning $item): MessageInterface
     {
-        $summary = array_map(fn (OutputReasoningSummary $summaryItem) => $summaryItem->toArray(), $item->summary);
-
         return new ReasoningItem(
-            id: $item->id,
+            id: (string) $item->id,
             encryptedContent: $item->encryptedContent,
-            summary: $summary,
+            summary: BasesResponsesTransporter::reasoningSummaryFromOutputItem($item),
         );
     }
 }

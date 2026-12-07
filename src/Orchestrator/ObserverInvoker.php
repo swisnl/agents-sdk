@@ -3,6 +3,9 @@
 namespace Swis\Agents\Orchestrator;
 
 use OpenAI\Responses\Responses\CreateStreamedResponse;
+use ReflectionMethod;
+use Swis\Agents\AgentObserver;
+use Swis\Agents\Client\Responses\Events\Event;
 use Swis\Agents\Interfaces\AgentInterface;
 use Swis\Agents\Interfaces\MessageInterface;
 use Swis\Agents\Response\Payload;
@@ -77,6 +80,24 @@ class ObserverInvoker
         foreach ($context->agentObservers() as $observer) {
             $observer->onReasoningInterval($agent, $payload, $context);
         }
+    }
+
+    public function agentOnResponseEvent(RunContext $context, AgentInterface $agent, Event $event): void
+    {
+        foreach ($context->agentObservers() as $observer) {
+            $observer->onResponseEvent($agent, $event, $context);
+        }
+    }
+
+    public function hasStreamEventObservers(RunContext $context): bool
+    {
+        foreach ($context->agentObservers() as $observer) {
+            if ((new ReflectionMethod($observer, 'onStreamEvent'))->getDeclaringClass()->getName() !== AgentObserver::class) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

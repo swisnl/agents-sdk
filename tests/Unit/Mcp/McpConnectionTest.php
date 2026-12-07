@@ -24,7 +24,7 @@ class McpConnectionTest extends TestCase
     public function testBasicProperties(): void
     {
         // Create mock objects
-        $client = $this->createMock(Client::class);
+        $client = $this->createStub(Client::class);
 
         // Create connection
         $connection = new McpConnection($client, 'test-connection');
@@ -92,9 +92,9 @@ class McpConnectionTest extends TestCase
     public function testListTools(): void
     {
         // Create mock objects
-        $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
-        $toolDefinition = $this->createMock(McpToolDefinition::class);
+        $client = $this->createStub(Client::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
+        $toolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $toolDefinition->method('getName')->willReturn('test-tool');
@@ -125,10 +125,10 @@ class McpConnectionTest extends TestCase
     public function testListToolsWithAllowedNames(): void
     {
         // Create mock objects
-        $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
-        $toolDefinition1 = $this->createMock(McpToolDefinition::class);
-        $toolDefinition2 = $this->createMock(McpToolDefinition::class);
+        $client = $this->createStub(Client::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
+        $toolDefinition1 = $this->createStub(McpToolDefinition::class);
+        $toolDefinition2 = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $toolDefinition1->method('getName')->willReturn('allowed-tool');
@@ -163,10 +163,10 @@ class McpConnectionTest extends TestCase
      */
     public function testListToolsWithAlternateNames(): void
     {
-        $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
-        $toolDefinition1 = $this->createMock(McpToolDefinition::class);
-        $toolDefinition2 = $this->createMock(McpToolDefinition::class);
+        $client = $this->createStub(Client::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
+        $toolDefinition1 = $this->createStub(McpToolDefinition::class);
+        $toolDefinition2 = $this->createStub(McpToolDefinition::class);
 
         $toolDefinition1->method('getName')->willReturn('weather-tool');
         $toolDefinition1->method('getDescription')->willReturn('Weather tool');
@@ -201,9 +201,9 @@ class McpConnectionTest extends TestCase
      */
     public function testListToolsWithAlternateDescriptions(): void
     {
-        $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
-        $toolDefinition = $this->createMock(McpToolDefinition::class);
+        $client = $this->createStub(Client::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
+        $toolDefinition = $this->createStub(McpToolDefinition::class);
 
         $toolDefinition->method('getName')->willReturn('weather-tool');
         $toolDefinition->method('getDescription')->willReturn('Original weather description');
@@ -234,7 +234,7 @@ class McpConnectionTest extends TestCase
     {
         // Create mock objects
         $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
 
         // Configure mock behavior
         $listToolsResult->method('getTools')
@@ -246,7 +246,6 @@ class McpConnectionTest extends TestCase
             ->method('listTools')
             ->with($this->callback(function (ListToolsRequest $request) use ($expectedMeta) {
                 $reflection = new \ReflectionProperty(BaseRequest::class, 'meta');
-                $reflection->setAccessible(true);
 
                 $this->assertSame($expectedMeta, $reflection->getValue($request));
 
@@ -270,8 +269,8 @@ class McpConnectionTest extends TestCase
     public function testListToolsError(): void
     {
         // Create mock objects
-        $client = $this->createMock(Client::class);
-        $jsonRpcError = $this->createMock(JsonRpcError::class);
+        $client = $this->createStub(Client::class);
+        $jsonRpcError = $this->createStub(JsonRpcError::class);
 
         // Configure mock behavior
         $jsonRpcError->method('getMessage')
@@ -296,10 +295,10 @@ class McpConnectionTest extends TestCase
     public function testCallTool(): void
     {
         // Create mock objects
-        $client = $this->createMock(Client::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
-        $callToolResult = $this->createMock(CallToolResult::class);
-        $textContent = $this->createMock(TextContent::class);
+        $client = $this->createStub(Client::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
+        $callToolResult = $this->createStub(CallToolResult::class);
+        $textContent = $this->createStub(TextContent::class);
 
         // Configure mock behavior
         $mcpToolDefinition->method('getName')->willReturn('test-tool');
@@ -339,9 +338,9 @@ class McpConnectionTest extends TestCase
     public function testCallToolWithAlternateNameUsesOriginalMcpName(): void
     {
         $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
-        $callToolResult = $this->createMock(CallToolResult::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
+        $callToolResult = $this->createStub(CallToolResult::class);
 
         $mcpToolDefinition->method('getName')->willReturn('weather-tool');
         $mcpToolDefinition->method('getDescription')->willReturn('Weather tool');
@@ -360,7 +359,6 @@ class McpConnectionTest extends TestCase
             ->method('callTool')
             ->with($this->callback(function (CallToolRequest $request) {
                 $reflection = new \ReflectionProperty(CallToolRequest::class, 'name');
-                $reflection->setAccessible(true);
 
                 $this->assertSame('weather-tool', $reflection->getValue($request));
 
@@ -385,9 +383,9 @@ class McpConnectionTest extends TestCase
     public function testCallToolError(): void
     {
         // Create mock objects
-        $client = $this->createMock(Client::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
-        $jsonRpcError = $this->createMock(JsonRpcError::class);
+        $client = $this->createStub(Client::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
+        $jsonRpcError = $this->createStub(JsonRpcError::class);
 
         // Configure mock behavior
         $mcpToolDefinition->method('getName')->willReturn('error-tool');
@@ -418,8 +416,8 @@ class McpConnectionTest extends TestCase
     {
         // Create mock objects
         $client = $this->createMock(Client::class);
-        $callToolResult = $this->createMock(CallToolResult::class);
-        $toolDefinition = $this->createMock(McpToolDefinition::class);
+        $callToolResult = $this->createStub(CallToolResult::class);
+        $toolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $callToolResult->method('getContent')
@@ -433,7 +431,6 @@ class McpConnectionTest extends TestCase
             ->method('callTool')
             ->with($this->callback(function (CallToolRequest $request) {
                 $reflection = new \ReflectionProperty(BaseRequest::class, 'meta');
-                $reflection->setAccessible(true);
 
                 $this->assertSame(['method' => 'tools/call'], $reflection->getValue($request));
 
@@ -463,8 +460,8 @@ class McpConnectionTest extends TestCase
     public function testCallToolException(): void
     {
         // Create mock objects
-        $client = $this->createMock(Client::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $client = $this->createStub(Client::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $mcpToolDefinition->method('getName')->willReturn('exception-tool');
@@ -492,8 +489,8 @@ class McpConnectionTest extends TestCase
     {
         // Create mock objects
         $client = $this->createMock(Client::class);
-        $listToolsResult = $this->createMock(ListToolsResult::class);
-        $toolDefinition = $this->createMock(McpToolDefinition::class);
+        $listToolsResult = $this->createStub(ListToolsResult::class);
+        $toolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $toolDefinition->method('getName')->willReturn('test-tool');
@@ -574,7 +571,6 @@ class McpConnectionTest extends TestCase
     {
         $reflection = new \ReflectionClass($object);
         $property = $reflection->getProperty($propertyName);
-        $property->setAccessible(true);
 
         return $property->getValue($object);
     }

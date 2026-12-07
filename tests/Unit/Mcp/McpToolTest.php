@@ -16,8 +16,8 @@ class McpToolTest extends TestCase
     public function testBasicProperties(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $mcpToolDefinition->method('getName')->willReturn('test-tool');
@@ -40,8 +40,8 @@ class McpToolTest extends TestCase
      */
     public function testAlternateToolName(): void
     {
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         $mcpToolDefinition->method('getName')->willReturn('real-tool-name');
         $mcpToolDefinition->method('getDescription')->willReturn('Test tool description');
@@ -58,8 +58,8 @@ class McpToolTest extends TestCase
      */
     public function testAlternateToolDescription(): void
     {
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         $mcpToolDefinition->method('getName')->willReturn('real-tool-name');
         $mcpToolDefinition->method('getDescription')->willReturn('Original description');
@@ -76,8 +76,8 @@ class McpToolTest extends TestCase
     public function testDynamicProperties(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior with a schema containing properties
         $schema = [
@@ -135,8 +135,8 @@ class McpToolTest extends TestCase
     public function testInvocation(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior
         $mcpToolDefinition->method('getName')->willReturn('echo-tool');
@@ -166,8 +166,8 @@ class McpToolTest extends TestCase
     public function testInvocationError(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior to throw exception
         $mcpToolDefinition->method('getName')->willReturn('error-tool');
@@ -193,8 +193,8 @@ class McpToolTest extends TestCase
     public function testEnumProperties(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock behavior with enum values
         $schema = [
@@ -227,8 +227,8 @@ class McpToolTest extends TestCase
     public function testDescriptionFallback(): void
     {
         // Create mock objects
-        $connection = $this->createMock(McpConnection::class);
-        $mcpToolDefinition = $this->createMock(McpToolDefinition::class);
+        $connection = $this->createStub(McpConnection::class);
+        $mcpToolDefinition = $this->createStub(McpToolDefinition::class);
 
         // Configure mock to return null description
         $mcpToolDefinition->method('getName')->willReturn('no-desc-tool');

@@ -2,6 +2,18 @@
 
 All notable changes to `agents-sdk` will be documented in this file.
 
+## 0.21.0 - 2026-12-07
+
+### What's Changed
+
+* feat: add a native Responses client and a LiteLLM compat layer by @jely2002 in https://github.com/swisnl/agents-sdk/pull/61
+
+### New Contributors
+
+* @jely2002 made their first contribution in https://github.com/swisnl/agents-sdk/pull/61
+
+**Full Changelog**: https://github.com/swisnl/agents-sdk/compare/0.20.2...0.21.0
+
 ## 0.20.2 - 2026-07-14
 
 **Full Changelog**: https://github.com/swisnl/agents-sdk/compare/0.20.1...0.20.2

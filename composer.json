@@ -32,7 +32,7 @@
     "require-dev": {
         "composer/semver": "^3.0",
         "friendsofphp/php-cs-fixer": "^3.73",
-        "guzzlehttp/guzzle": "^7.3",
+        "guzzlehttp/guzzle": "^7.3 || ^8.0",
         "laravel/prompts": "^0.3.5",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.0 || ^12.0",

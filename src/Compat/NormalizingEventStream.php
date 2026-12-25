@@ -4,6 +4,7 @@ namespace Swis\Agents\Compat;
 
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
+use Swis\Agents\Client\Sse\AvailableBytes;
 
 final class NormalizingEventStream implements StreamInterface
 {
@@ -86,7 +87,7 @@ final class NormalizingEventStream implements StreamInterface
     public function read(int $length): string
     {
         while ($this->output === '' && ! $this->inner->eof()) {
-            $this->pending .= $this->inner->read(max($length, self::CHUNK_SIZE));
+            $this->pending .= AvailableBytes::read($this->inner);
             $this->drainCompleteLines();
         }
 
@@ -114,7 +115,13 @@ final class NormalizingEventStream implements StreamInterface
 
     public function getMetadata(?string $key = null)
     {
-        return $this->inner->getMetadata($key);
+        if ($key === 'unread_bytes') {
+            return strlen($this->output);
+        }
+
+        $metadata = $this->inner->getMetadata($key);
+
+        return $key === null && is_array($metadata) ? [...$metadata, 'unread_bytes' => strlen($this->output)] : $metadata;
     }
 
     private function drainCompleteLines(): void

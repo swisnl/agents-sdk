@@ -14,8 +14,6 @@ use Swis\Agents\Client\Exceptions\StreamStalledException;
  */
 final class SseReader implements IteratorAggregate
 {
-    private const CHUNK_SIZE = 8192;
-
     /** @var Closure(): float */
     private readonly Closure $clock;
 
@@ -108,7 +106,7 @@ final class SseReader implements IteratorAggregate
     private function readChunk(): ?string
     {
         try {
-            return $this->stream->read(self::CHUNK_SIZE);
+            return AvailableBytes::read($this->stream);
         } catch (RuntimeException $exception) {
             if ($this->stream->getMetadata('timed_out') === true && ! $this->stream->eof()) {
                 return null;

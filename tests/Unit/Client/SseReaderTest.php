@@ -3,12 +3,15 @@
 namespace Swis\Agents\Tests\Unit\Client;
 
 use GuzzleHttp\Psr7\Stream;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\StreamInterface;
 use Swis\Agents\Client\Exceptions\StreamStalledException;
 use Swis\Agents\Client\Sse\SseComment;
 use Swis\Agents\Client\Sse\SseIdle;
 use Swis\Agents\Client\Sse\SseMessage;
 use Swis\Agents\Client\Sse\SseReader;
+use Swis\Agents\Compat\NormalizingEventStream;
 use Swis\Agents\Tests\Fixtures\ScriptedStream;
 
 class SseReaderTest extends TestCase
@@ -187,5 +190,45 @@ class SseReaderTest extends TestCase
 
         $this->assertEquals(new SseMessage('a'), $seen[0]);
         $this->assertGreaterThanOrEqual(2, count(array_filter($seen, static fn ($item) => $item instanceof SseIdle)));
+    }
+
+    #[DataProvider('eventStreams')]
+    public function testMessagesFromAChunkedResponseArriveWithoutWaitingForTheNext(\Closure $wrap): void
+    {
+        [$writer, $socket] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP) ?: $this->markTestSkipped('No socket pair');
+        stream_filter_append($socket, 'dechunk', STREAM_FILTER_READ);
+        stream_set_timeout($socket, 2);
+
+        $started = microtime(true);
+        $seen = [];
+
+        foreach (['first', 'second', 'last'] as $data) {
+            $messages[] = sprintf("%x\r\n%s\r\n", strlen("data: {$data}\n\n"), "data: {$data}\n\n");
+        }
+
+        fwrite($writer, array_shift($messages));
+
+        foreach (new SseReader($wrap(new Stream($socket))) as $item) {
+            $seen[] = $item;
+
+            if ($messages !== []) {
+                fwrite($writer, array_shift($messages));
+            } else {
+                fwrite($writer, "0\r\n\r\n");
+                fclose($writer);
+            }
+        }
+
+        $this->assertEquals([new SseMessage('first'), new SseMessage('second'), new SseMessage('last')], $seen);
+        $this->assertLessThan(1.0, microtime(true) - $started);
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(StreamInterface): StreamInterface}>
+     */
+    public static function eventStreams(): iterable
+    {
+        yield 'plain' => [static fn (StreamInterface $stream): StreamInterface => $stream];
+        yield 'normalized' => [static fn (StreamInterface $stream): StreamInterface => new NormalizingEventStream($stream)];
     }
 }
